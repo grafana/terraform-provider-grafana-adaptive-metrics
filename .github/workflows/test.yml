@@ -99,7 +99,8 @@ jobs:
         with:
           go-version-file: 'go.mod'
           cache: false # not strictly necessary for hardening the workflow, but caching doesn't buy us much here so we might as well turn it off
-      - uses: grafana/shared-workflows/actions/get-vault-secrets@fa48192dac470ae356b3f7007229f3ac28c48a25 # Pinned to specific commit from 25-Apr-2025
+      - id: get-secrets
+        uses: grafana/shared-workflows/actions/get-vault-secrets@9db747257befb42b5a69e806d2eb3f722110e0e0 # get-vault-secrets/v2.2.1
         with:
           repo_secrets: |
             GRAFANA_AM_API_URL=cloud-tests:api-url
@@ -114,6 +115,8 @@ jobs:
       - name: Acceptance tests (Terraform 1.0)
         env:
           TF_ACC: "1"
+          GRAFANA_AM_API_URL: ${{ fromJSON(steps.get-secrets.outputs.secrets).GRAFANA_AM_API_URL }}
+          GRAFANA_AM_API_KEY: ${{ fromJSON(steps.get-secrets.outputs.secrets).GRAFANA_AM_API_KEY }}
         run: go test -v -cover -count=1 ./internal/provider/
         timeout-minutes: 10
       - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1 # v2.0.3
@@ -123,6 +126,8 @@ jobs:
       - name: Acceptance tests (Terraform 1.15)
         env:
           TF_ACC: "1"
+          GRAFANA_AM_API_URL: ${{ fromJSON(steps.get-secrets.outputs.secrets).GRAFANA_AM_API_URL }}
+          GRAFANA_AM_API_KEY: ${{ fromJSON(steps.get-secrets.outputs.secrets).GRAFANA_AM_API_KEY }}
         run: go test -v -cover -count=1 ./internal/provider/
         timeout-minutes: 10
       - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1 # v2.0.3
@@ -132,5 +137,7 @@ jobs:
       - name: Acceptance tests (Terraform 1.16)
         env:
           TF_ACC: "1"
+          GRAFANA_AM_API_URL: ${{ fromJSON(steps.get-secrets.outputs.secrets).GRAFANA_AM_API_URL }}
+          GRAFANA_AM_API_KEY: ${{ fromJSON(steps.get-secrets.outputs.secrets).GRAFANA_AM_API_KEY }}
         run: go test -v -cover -count=1 ./internal/provider/
         timeout-minutes: 10
